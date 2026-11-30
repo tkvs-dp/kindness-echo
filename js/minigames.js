@@ -350,6 +350,7 @@
     }
     function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; }
     function stroke(e) {
+      if (!cv.isConnected || cv.getBoundingClientRect().width === 0) { painting = false; lastP = null; return; } // closed or hidden mid-stroke
       const [px, py] = pos(e);
       if (lastP) { const d = Math.hypot(px - lastP[0], py - lastP[1]); const n = Math.ceil(d / 8); for (let i = 1; i <= n; i++) paintAt(U.lerp(lastP[0], px, i / n), U.lerp(lastP[1], py, i / n)); }
       else paintAt(px, py);
@@ -364,6 +365,7 @@
     const up = () => { painting = false; lastP = null; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     say('完成度 0%');
+    return up;
   };
 
   // ------------------------------------------------------------
